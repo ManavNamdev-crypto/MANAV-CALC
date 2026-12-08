@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Manav's Calculator</title>
+  <title>Calculator · by Manav</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#22c55e" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -53,7 +53,7 @@
       transition: box-shadow 0.4s ease, border-color 0.4s ease, transform 0.16s ease-out;
     }
 
-    /* Manav's Liquid Glass Loading Screen */
+    /* Liquid Glass Loading Screen */
     .loader-overlay {
       position: absolute;
       inset: 0;
@@ -239,7 +239,7 @@
     .icon-btn.active { color: #16a34a; border-color: rgba(34, 197, 94, 0.4); }
 
     .top-label {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: #94a3b8;
       letter-spacing: 0.2px;
@@ -552,11 +552,11 @@
 <body>
 
   <div class="calc-shell" id="calcShell">
-    <!-- Manav's Loading Screen -->
+    <!-- Loading Screen (Creator Credit) -->
     <div class="loader-overlay" id="loaderOverlay">
-      <div class="loader-badge" id="loaderBadge">M</div>
-      <div class="loader-name" id="loaderName">Manav's Calc</div>
-      <div class="loader-sub">Loading Manav's smart workspace ✨</div>
+      <div class="loader-badge">M</div>
+      <div class="loader-name">Smart Calculator</div>
+      <div class="loader-sub">Crafted by Manav ✨</div>
       <div class="loader-track">
         <div class="loader-bar"></div>
       </div>
@@ -573,7 +573,7 @@
           <path d="M12 7v5l3 2" />
         </svg>
       </button>
-      <span class="top-label" id="topLabel">Manav</span>
+      <span class="top-label" id="topLabel">by Manav</span>
       <div style="width: 42px;"></div>
     </div>
 
@@ -631,8 +631,6 @@
   </div>
 
   <script>
-    const USER_NAME = "Manav";
-
     let currentExpr = "";
     let justEvaluated = false;
     let repeatEqCount = 0;
@@ -644,8 +642,6 @@
 
     const calcShell = document.getElementById("calcShell");
     const loaderOverlay = document.getElementById("loaderOverlay");
-    const loaderBadge = document.getElementById("loaderBadge");
-    const loaderName = document.getElementById("loaderName");
     const fingerGlow = document.getElementById("fingerGlow");
     const calcView = document.getElementById("calcView");
     const historyView = document.getElementById("historyView");
@@ -655,10 +651,6 @@
     const mainDisplay = document.getElementById("mainDisplay");
     const historyList = document.getElementById("historyList");
     const eqBtn = document.getElementById("eqBtn");
-
-    loaderName.textContent = `${USER_NAME}'s Calc`;
-    loaderBadge.textContent = USER_NAME.trim().charAt(0).toUpperCase();
-    topLabel.textContent = USER_NAME;
 
     setTimeout(() => {
       loaderOverlay.classList.add("fade-out");
@@ -848,7 +840,7 @@
       calcView.classList.toggle("hidden", showingHistory);
       historyView.classList.toggle("hidden", !showingHistory);
       historyToggleBtn.classList.toggle("active", showingHistory);
-      topLabel.textContent = showingHistory ? "📜 History" : USER_NAME;
+      topLabel.textContent = showingHistory ? "📜 History" : "by Manav";
     }
 
     function appendValue(val) {
@@ -949,11 +941,11 @@
 
     function getSpamEqComment(count) {
       const stages = [
-        `Answer wahi rahega ${USER_NAME}, bar-bar = dabane se badlega nahi! 😅`,
+        "Answer wahi rahega boss, bar-bar = dabane se badlega nahi! 😅",
         "Arre bas karo bhai, = button toot jayega! 🫠",
         "Kitni baar = dabaoge? Jaadu thodi hoga! 🪄😂",
         "Test kar rahe ho kya ki main thakta hoon ya nahi? 🤖💢",
-        `Ab toh phone ki battery bhi sharma gayi ${USER_NAME} 🔋😅`,
+        "Ab toh phone ki battery bhi sharma gayi yaar 🔋😅",
         "Chalo chai pi ke aate hain, tab tak dabate raho ☕🤣",
         "Main haar gaya, tum jeet gaye! 🏳️😂",
         "Ek hi answer ko ghoor ghoor ke kya dekh rahe ho? 👀😜"
@@ -966,7 +958,7 @@
     }
 
     function getHiddenComment(expr, ans) {
-      if (ans === 18) return { text: pickUnique(["Jersey #18 — King Kohli mode! 👑🔥", "18 matlab pure aggression aur passion! 🏏🔥", `${USER_NAME} ke favorite #18 ki entry! 👑✨`]), isKing: true, burst: ["👑", "🏏", "🔥"] };
+      if (ans === 18) return { text: pickUnique(["Jersey #18 — King Kohli mode! 👑🔥", "18 matlab pure aggression aur passion! 🏏🔥", "Jersey #18 ki grand entry! King Kohli 👑✨"]), isKing: true, burst: ["👑", "🏏", "🔥"] };
       if (ans === 183) return { text: "183 vs Pakistan — Prime Chase Master! 🏏🔥", isKing: true, burst: ["🏏", "👑", "💥", "🔥"] };
       if (ans === 82) return { text: "82* at MCG — Shot of the century yaad hai na? 🤩🏏", isKing: true, burst: ["🏏", "👑", "✨", "🔥"] };
       if (ans === 254) return { text: "254* vs SA — King's highest Test score 👑🤍", isKing: true, burst: ["👑", "🏏", "👏", "🔥"] };
@@ -980,11 +972,11 @@
       if (ans === 143) return { text: "Pehle coding kar lo, aashiqui baad mein 💔😂", isKing: false, burst: ["💔", "😂", "💻"] };
       if (ans === 0) return { text: pickUnique(["Zero. Bilkul mere bank balance jaisa 🕳️🥲", "Shunya! Aryabhatta bhi khush ho gaye 🌌😂", "Sab gol-gol, zero! 🍩😅"]), isKing: false, burst: ["🕳️", "🥲", "💸"] };
       if (ans < 0) return { text: pickUnique(["Minus mein ja rahe ho, sambhal jao 📉😬", "Thoda positive socho bhai! ➕😅"]), isKing: false, burst: ["📉", "😬"] };
-      if (ans > 1000000) return { text: pickUnique(["Ambani banne ki tayari hai kya? 💰🤑", `Itne paise ginn rahe ho kya ${USER_NAME}? 💸😎`]), isKing: false, burst: ["💰", "💸", "🤑"] };
+      if (ans > 1000000) return { text: pickUnique(["Ambani banne ki tayari hai kya? 💰🤑", "Itne paise ginn rahe ho kya bhai? 💸😎"]), isKing: false, burst: ["💰", "💸", "🤑"] };
       if (/^[0-9]\+[0-9]$/.test(expr)) return { text: pickUnique(["Iske liye calculator kholne ki zaroorat thi? 🤦‍♂️😂", "Ungliyon par bhi gin sakte the yeh toh! 🖐️😜"]), isKing: false, burst: ["🤦‍♂️", "😂", "👀"] };
 
       const generalLines = [
-        `Calculation tight hai ${USER_NAME}! 👌⚡`,
+        "Calculation tight hai boss! 👌⚡",
         "Lo aa gaya answer. Ab aage badho 😎🚀",
         "Sahi jawab! Ab ek cup chai ho jaye ☕🔥",
         "Itna toh bina calculator ke bhi ho jata 🧠✨",
@@ -993,13 +985,13 @@
         "Dimag ki batti jali? 💡😄",
         "Bilkul accurate, zero galti! 🎯✨",
         "Kya baat hai, aaj full form mein ho! 🔥😎",
-        `Bhai ${USER_NAME}, aapka math game strong hai 💪📊`,
+        "Bhai aapka math game strong hai 💪📊",
         "Lo ji, fresh garam answer taiyar hai 🍲😂",
         "Padhai likhai mein dhyan lagaya ja raha hai 📚👀",
         "Aaj toh Einstein bhi sharma jaye 🤯✨",
         "Mast number aaya hai! 🎲👌",
         "Bina ruke, bina thake — sahi jawab! 🚀💯",
-        `Good going ${USER_NAME}, lage raho! 👏⚡`,
+        "Good going boss, lage raho! 👏⚡",
         "Chalo ek aur mushkil sawal pucho 🧐🔥",
         "Is speed se toh NASA wale bula lenge 🛸😂",
         "Simple, clean aur 100% sahi! ✅✨",
@@ -1140,7 +1132,6 @@
       }
     });
 
-    // Offline PWA Service Worker Registration
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
         navigator.serviceWorker.register("./sw.js").catch(() => {});
