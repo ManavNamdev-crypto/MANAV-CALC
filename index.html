@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manav's Calculator</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#22c55e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(145deg, #eaf0f7 0%, #f8fafc 50%, #e5edf7 100%);
+      color: #1e293b;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      perspective: 1000px;
+      overflow-x: hidden;
+    }
+
+    .calc-shell {
+      position: relative;
+      width: 100%;
+      max-width: 370px;
+      height: min(92vh, 720px);
+      min-height: 600px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(244, 247, 252, 0.82) 100%);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border-radius: 38px;
+      border: 1.5px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 24px 60px rgba(15, 23, 42, 0.1),
+        0 4px 14px rgba(15, 23, 42, 0.04),
+        inset 0 2px 4px rgba(255, 255, 255, 1);
+      padding: 22px 20px 26px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+      transition: box-shadow 0.4s ease, border-color 0.4s ease, transform 0.16s ease-out;
+    }
+
+    /* Manav's Liquid Glass Loading Screen */
+    .loader-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      border-radius: inherit;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(238, 244, 252, 0.96) 100%);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 28px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+
+    .loader-overlay.fade-out {
+      opacity: 0;
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .loader-badge {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #0f172a;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(226, 232, 240, 0.72));
+      border: 1.5px solid rgba(255, 255, 255, 1);
+      box-shadow:
+        0 14px 30px rgba(56, 189, 248, 0.22),
+        inset 0 4px 6px rgba(255, 255, 255, 1),
+        inset 0 -4px 8px rgba(148, 163, 184, 0.22);
+      animation: badgePulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes badgePulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 14px 30px rgba(56, 189, 248, 0.2), inset 0 4px 6px #fff; }
+      50% { transform: scale(1.06); box-shadow: 0 18px 36px rgba(34, 197, 94, 0.28), inset 0 4px 6px #fff; }
+    }
+
+    .loader-name {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: -0.3px;
+      text-align: center;
+    }
+
+    .loader-sub {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: -10px;
+    }
+
+    .loader-track {
+      width: 180px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .loader-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #22c55e, #6366f1);
+      animation: loadFill 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes loadFill {
+      0% { width: 0%; }
+      60% { width: 78%; }
+      100% { width: 100%; }
+    }
+
+    /* Under-Button Finger Tracking Liquid Aura */
+    .finger-glow {
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      background: radial-gradient(
+        circle,
+        rgba(56, 189, 248, 0.62) 0%,
+        rgba(52, 211, 153, 0.48) 38%,
+        rgba(167, 139, 250, 0.25) 68%,
+        transparent 78%
+      );
+      filter: blur(22px);
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      will-change: transform, opacity;
+      transition: opacity 0.35s ease, background 0.4s ease;
+    }
+
+    .calc-shell.king-glow .finger-glow {
+      background: radial-gradient(
+        circle,
+        rgba(251, 191, 36, 0.72) 0%,
+        rgba(245, 158, 11, 0.45) 45%,
+        transparent 78%
+      );
+    }
+
+    .trail-dot {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.65), rgba(52, 211, 153, 0.2), transparent);
+      filter: blur(2px);
+      pointer-events: none;
+      z-index: 1;
+      animation: trailFade 0.55s ease-out forwards;
+    }
+
+    @keyframes trailFade {
+      0% { transform: translate(-50%, -50%) scale(0.7); opacity: 0.85; }
+      100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+    }
+
+    .calc-shell.king-glow {
+      border-color: rgba(245, 158, 11, 0.75);
+      box-shadow:
+        0 24px 60px rgba(245, 158, 11, 0.22),
+        0 0 30px rgba(251, 191, 36, 0.3),
+        inset 0 2px 4px rgba(254, 243, 199, 1);
+    }
+
+    .calc-shell.shake {
+      animation: subtleShake 0.35s ease;
+    }
+
+    @keyframes subtleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px) rotate(-0.8deg); }
+      50% { transform: translateX(6px) rotate(0.8deg); }
+      75% { transform: translateX(-3px); }
+    }
+
+    /* Top Bar */
+    .top-bar {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.88), rgba(241, 245, 249, 0.55));
+      backdrop-filter: blur(10px);
+      box-shadow:
+        0 6px 14px rgba(15, 23, 42, 0.06),
+        inset 0 2px 3px rgba(255, 255, 255, 1);
+      color: #475569;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), color 0.15s;
+    }
+
+    .icon-btn:hover { transform: translateY(-1px) scale(1.05); }
+    .icon-btn:active { transform: scale(0.9); }
+    .icon-btn.active { color: #16a34a; border-color: rgba(34, 197, 94, 0.4); }
+
+    .top-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.2px;
+      transition: color 0.2s;
+    }
+
+    .view {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Display */
+    .display {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      text-align: right;
+      padding: 10px 6px 24px;
+      overflow: hidden;
+    }
+
+    .sub-display {
+      font-size: 0.95rem;
+      color: #64748b;
+      min-height: 24px;
+      margin-bottom: 8px;
+      word-break: break-word;
+      line-height: 1.35;
+      transition: color 0.25s ease;
+    }
+
+    .sub-display.pop-in {
+      animation: subSlide 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes subSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .sub-display.king-text {
+      color: #d97706;
+      font-weight: 600;
+    }
+
+    .main-display {
+      font-size: 3rem;
+      font-weight: 500;
+      color: #0f172a;
+      letter-spacing: -1px;
+      word-break: break-all;
+      line-height: 1.1;
+    }
+
+    .main-display.result-pop {
+      animation: resultSpring 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes resultSpring {
+      0% { transform: scale(0.9) translateY(8px); opacity: 0.7; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* 3D Translucent Liquid Glass Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      padding-top: 6px;
+      touch-action: none;
+    }
+
+    button.key {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      width: 100%;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.88);
+      cursor: pointer;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: inherit;
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: #1e293b;
+      background: linear-gradient(
+        155deg,
+        rgba(255, 255, 255, 0.86) 0%,
+        rgba(241, 245, 249, 0.46) 55%,
+        rgba(226, 232, 240, 0.56) 100%
+      );
+      backdrop-filter: blur(14px) saturate(160%);
+      -webkit-backdrop-filter: blur(14px) saturate(160%);
+      box-shadow:
+        0 10px 20px rgba(15, 23, 42, 0.08),
+        0 3px 6px rgba(15, 23, 42, 0.04),
+        inset 0 4px 6px rgba(255, 255, 255, 0.98),
+        inset 0 -5px 8px rgba(148, 163, 184, 0.22);
+      transition:
+        transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.18s ease,
+        border-color 0.2s ease;
+      animation: popIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+    }
+
+    button.key::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      left: 16%;
+      width: 68%;
+      height: 36%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(255, 255, 255, 0) 100%);
+      pointer-events: none;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.8) translateY(10px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    button.key:hover {
+      transform: translateY(-2px) scale(1.03);
+      border-color: rgba(255, 255, 255, 1);
+      box-shadow:
+        0 14px 24px rgba(15, 23, 42, 0.12),
+        0 4px 8px rgba(15, 23, 42, 0.05),
+        inset 0 4px 6px rgba(255, 255, 255, 1),
+        inset 0 -4px 8px rgba(148, 163, 184, 0.25);
+    }
+
+    button.key:active,
+    button.key.pressed {
+      transform: scale(0.88) translateY(2px) !important;
+      box-shadow:
+        0 3px 6px rgba(15, 23, 42, 0.08),
+        inset 0 2px 4px rgba(148, 163, 184, 0.28),
+        inset 0 -2px 4px rgba(255, 255, 255, 0.8) !important;
+    }
+
+    button.key.danger { color: #ef4444; font-weight: 600; }
+
+    button.key.op {
+      background: linear-gradient(
+        155deg,
+        rgba(241, 245, 249, 0.82) 0%,
+        rgba(226, 232, 240, 0.5) 55%,
+        rgba(203, 213, 225, 0.58) 100%
+      );
+      color: #0f172a;
+      font-size: 1.55rem;
+      box-shadow:
+        0 10px 20px rgba(15, 23, 42, 0.09),
+        0 3px 6px rgba(15, 23, 42, 0.04),
+        inset 0 4px 6px rgba(255, 255, 255, 0.95),
+        inset 0 -5px 8px rgba(100, 116, 139, 0.22);
+    }
+
+    button.key.eq {
+      background: linear-gradient(155deg, rgba(74, 222, 128, 0.92) 0%, rgba(34, 197, 94, 0.9) 52%, rgba(21, 128, 61, 0.94) 100%);
+      border: 1px solid rgba(187, 247, 208, 0.88);
+      color: #ffffff;
+      font-size: 1.7rem;
+      font-weight: 600;
+      box-shadow:
+        0 12px 24px rgba(34, 197, 94, 0.35),
+        0 4px 8px rgba(21, 128, 61, 0.18),
+        inset 0 4px 6px rgba(255, 255, 255, 0.72),
+        inset 0 -5px 9px rgba(20, 83, 45, 0.35);
+    }
+
+    button.key.eq::before {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    button.key.eq::after {
+      content: "";
+      position: absolute;
+      top: -50%;
+      left: -80%;
+      width: 55%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.45), transparent);
+      transform: rotate(25deg);
+      animation: shineSweep 4.5s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shineSweep {
+      0%, 75% { left: -80%; }
+      100% { left: 140%; }
+    }
+
+    .ripple {
+      position: absolute;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.82) 0%, rgba(148, 163, 184, 0.28) 70%, transparent 100%);
+      transform: scale(0);
+      animation: liquidRipple 0.48s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    button.key.eq .ripple {
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.12) 70%, transparent 100%);
+    }
+
+    @keyframes liquidRipple {
+      to { transform: scale(3.2); opacity: 0; }
+    }
+
+    .emoji-particle {
+      position: fixed;
+      font-size: 1.3rem;
+      pointer-events: none;
+      z-index: 999;
+      will-change: transform, opacity;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 4px 12px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      margin-bottom: 12px;
+    }
+
+    .history-top span { font-size: 0.85rem; color: #64748b; }
+
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #ef4444;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .history-list::-webkit-scrollbar { width: 4px; }
+    .history-list::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.35);
+      border-radius: 10px;
+    }
+
+    .history-item {
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.85), rgba(241, 245, 249, 0.6));
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.95);
+      box-shadow:
+        0 6px 14px rgba(15, 23, 42, 0.05),
+        inset 0 2px 3px rgba(255, 255, 255, 1);
+      text-align: right;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .history-item:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .history-item:active { transform: scale(0.98); }
+
+    .history-item small {
+      display: block;
+      color: #64748b;
+      font-size: 0.82rem;
+      margin-bottom: 3px;
+    }
+
+    .history-item strong {
+      font-size: 1.25rem;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .empty-history {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #94a3b8;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="calc-shell" id="calcShell">
+    <!-- Manav's Loading Screen -->
+    <div class="loader-overlay" id="loaderOverlay">
+      <div class="loader-badge" id="loaderBadge">M</div>
+      <div class="loader-name" id="loaderName">Manav's Calc</div>
+      <div class="loader-sub">Loading Manav's smart workspace ✨</div>
+      <div class="loader-track">
+        <div class="loader-bar"></div>
+      </div>
+    </div>
+
+    <!-- Under-Button Finger Tracking Liquid Light -->
+    <div class="finger-glow" id="fingerGlow"></div>
+
+    <div class="top-bar">
+      <button class="icon-btn" id="historyToggleBtn" onclick="toggleHistory()" title="History">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+      </button>
+      <span class="top-label" id="topLabel">Manav</span>
+      <div style="width: 42px;"></div>
+    </div>
+
+    <!-- Calculator View -->
+    <div class="view" id="calcView">
+      <div class="display">
+        <div class="sub-display" id="subDisplay"></div>
+        <div class="main-display" id="mainDisplay">0</div>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button class="key danger" data-key="c" onclick="handleBtn(event, clearAll, 'clear')">C</button>
+        <button class="key danger" data-key="Backspace" onclick="handleBtn(event, deleteLast, 'clear')" aria-label="Backspace">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z" />
+            <line x1="18" y1="9" x2="12" y2="15" />
+            <line x1="12" y1="9" x2="18" y2="15" />
+          </svg>
+        </button>
+        <button class="key" data-key="%" onclick="handleBtn(event, () => appendValue('%'), 'op')">%</button>
+        <button class="key op" data-key="/" onclick="handleBtn(event, () => appendValue('/'), 'op')">÷</button>
+
+        <button class="key" data-key="7" onclick="handleBtn(event, () => appendValue('7'), 'num')">7</button>
+        <button class="key" data-key="8" onclick="handleBtn(event, () => appendValue('8'), 'num')">8</button>
+        <button class="key" data-key="9" onclick="handleBtn(event, () => appendValue('9'), 'num')">9</button>
+        <button class="key op" data-key="*" onclick="handleBtn(event, () => appendValue('*'), 'op')">×</button>
+
+        <button class="key" data-key="4" onclick="handleBtn(event, () => appendValue('4'), 'num')">4</button>
+        <button class="key" data-key="5" onclick="handleBtn(event, () => appendValue('5'), 'num')">5</button>
+        <button class="key" data-key="6" onclick="handleBtn(event, () => appendValue('6'), 'num')">6</button>
+        <button class="key op" data-key="-" onclick="handleBtn(event, () => appendValue('-'), 'op')">−</button>
+
+        <button class="key" data-key="1" onclick="handleBtn(event, () => appendValue('1'), 'num')">1</button>
+        <button class="key" data-key="2" onclick="handleBtn(event, () => appendValue('2'), 'num')">2</button>
+        <button class="key" data-key="3" onclick="handleBtn(event, () => appendValue('3'), 'num')">3</button>
+        <button class="key op" data-key="+" onclick="handleBtn(event, () => appendValue('+'), 'op')">+</button>
+
+        <button class="key" data-key="(" onclick="handleBtn(event, toggleBrackets, 'op')">( )</button>
+        <button class="key" data-key="0" onclick="handleBtn(event, () => appendValue('0'), 'num')">0</button>
+        <button class="key" data-key="." onclick="handleBtn(event, () => appendValue('.'), 'num')">.</button>
+        <button class="key eq" id="eqBtn" data-key="=" onclick="handleBtn(event, calculate, 'none')">=</button>
+      </div>
+    </div>
+
+    <!-- History View -->
+    <div class="view hidden" id="historyView">
+      <div class="history-top">
+        <span>👆 Tap any calculation to reuse</span>
+        <button class="clear-btn" onclick="clearHistory()">🗑️ Clear all</button>
+      </div>
+      <div class="history-list" id="historyList">
+        <div class="empty-history">📜 No calculations yet</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const USER_NAME = "Manav";
+
+    let currentExpr = "";
+    let justEvaluated = false;
+    let repeatEqCount = 0;
+    let lastComment = "";
+    let showingHistory = false;
+    let historyData = [];
+    let kingTimeout;
+    let audioCtx = null;
+
+    const calcShell = document.getElementById("calcShell");
+    const loaderOverlay = document.getElementById("loaderOverlay");
+    const loaderBadge = document.getElementById("loaderBadge");
+    const loaderName = document.getElementById("loaderName");
+    const fingerGlow = document.getElementById("fingerGlow");
+    const calcView = document.getElementById("calcView");
+    const historyView = document.getElementById("historyView");
+    const historyToggleBtn = document.getElementById("historyToggleBtn");
+    const topLabel = document.getElementById("topLabel");
+    const subDisplay = document.getElementById("subDisplay");
+    const mainDisplay = document.getElementById("mainDisplay");
+    const historyList = document.getElementById("historyList");
+    const eqBtn = document.getElementById("eqBtn");
+
+    loaderName.textContent = `${USER_NAME}'s Calc`;
+    loaderBadge.textContent = USER_NAME.trim().charAt(0).toUpperCase();
+    topLabel.textContent = USER_NAME;
+
+    setTimeout(() => {
+      loaderOverlay.classList.add("fade-out");
+      setTimeout(() => { loaderOverlay.style.display = "none"; }, 450);
+    }, 1350);
+
+    document.querySelectorAll("button.key").forEach((btn, idx) => {
+      btn.style.animationDelay = `${1200 + idx * 18}ms`;
+    });
+
+    /* --- Smooth Finger Tracking Under Glass Buttons --- */
+    let targetX = 185, targetY = 440;
+    let currentX = 185, currentY = 440;
+    let lastTrailTime = 0;
+
+    function animateFingerGlow() {
+      currentX += (targetX - currentX) * 0.2;
+      currentY += (targetY - currentY) * 0.2;
+      fingerGlow.style.transform = `translate3d(${currentX - 95}px, ${currentY - 95}px, 0)`;
+      requestAnimationFrame(animateFingerGlow);
+    }
+    animateFingerGlow();
+
+    function updateTracker(clientX, clientY, spawnTrail = true) {
+      const rect = calcShell.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+
+      targetX = x;
+      targetY = y;
+      fingerGlow.style.opacity = "1";
+
+      const ry = ((x / rect.width) - 0.5) * 6;
+      const rx = -((y / rect.height) - 0.5) * 6;
+      calcShell.style.setProperty("--rx", `${rx.toFixed(2)}deg`);
+      calcShell.style.setProperty("--ry", `${ry.toFixed(2)}deg`);
+
+      const now = Date.now();
+      if (spawnTrail && now - lastTrailTime > 55) {
+        lastTrailTime = now;
+        const dot = document.createElement("span");
+        dot.className = "trail-dot";
+        dot.style.left = `${x}px`;
+        dot.style.top = `${y}px`;
+        calcShell.appendChild(dot);
+        setTimeout(() => dot.remove(), 550);
+      }
+    }
+
+    function resetTracker() {
+      fingerGlow.style.opacity = "0";
+      calcShell.style.setProperty("--rx", "0deg");
+      calcShell.style.setProperty("--ry", "0deg");
+    }
+
+    calcShell.addEventListener("pointermove", (e) => updateTracker(e.clientX, e.clientY, true));
+    calcShell.addEventListener("pointerdown", (e) => updateTracker(e.clientX, e.clientY, false));
+    calcShell.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches[0]) updateTracker(e.touches[0].clientX, e.touches[0].clientY, true);
+    }, { passive: true });
+    calcShell.addEventListener("pointerleave", resetTracker);
+    calcShell.addEventListener("touchend", () => setTimeout(resetTracker, 250));
+
+    function spawnEmojiBurst(emojis) {
+      const rect = eqBtn.getBoundingClientRect();
+      const startX = rect.left + rect.width / 2;
+      const startY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < 7; i++) {
+        const el = document.createElement("span");
+        el.className = "emoji-particle";
+        el.textContent = emojis[i % emojis.length];
+        el.style.left = `${startX}px`;
+        el.style.top = `${startY}px`;
+        document.body.appendChild(el);
+
+        const spreadX = (Math.random() - 0.5) * 160;
+        const riseY = -(Math.random() * 110 + 55);
+        const rot = (Math.random() - 0.5) * 45;
+
+        el.animate([
+          { transform: "translate(-50%, -50%) scale(0.5) rotate(0deg)", opacity: 0 },
+          { transform: `translate(${spreadX * 0.4}px, ${riseY * 0.4}px) scale(1.2) rotate(${rot * 0.5}deg)`, opacity: 1, offset: 0.25 },
+          { transform: `translate(${spreadX}px, ${riseY}px) scale(0.8) rotate(${rot}deg)`, opacity: 0 }
+        ], {
+          duration: 850 + Math.random() * 250,
+          easing: "cubic-bezier(0.22, 1, 0.36, 1)"
+        }).onfinish = () => el.remove();
+      }
+    }
+
+    /* --- Clean Built-in Audio --- */
+    function initAudio() {
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTap(startFreq, endFreq, durSec, vol) {
+      const ctx = initAudio();
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(startFreq, now);
+      osc.frequency.exponentialRampToValueAtTime(endFreq, now + durSec);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.0015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durSec + 0.005);
+    }
+
+    function playSoftBell(freq, durSec, vol, delay = 0) {
+      const ctx = initAudio();
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.004);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + durSec);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + durSec + 0.01);
+    }
+
+    function playSound(kind) {
+      if (kind === "none") return;
+      if (kind === "num") playTap(980, 210, 0.011, 0.14);
+      else if (kind === "op") playTap(760, 170, 0.013, 0.14);
+      else if (kind === "clear") playTap(520, 120, 0.015, 0.13);
+      else if (kind === "eq") {
+        playTap(900, 220, 0.011, 0.12);
+        playSoftBell(1046.5, 0.11, 0.035, 0.01);
+      } else if (kind === "king") {
+        playTap(950, 220, 0.011, 0.12);
+        playSoftBell(783.99, 0.18, 0.04, 0.01);
+        playSoftBell(987.77, 0.20, 0.04, 0.065);
+        playSoftBell(1174.66, 0.28, 0.045, 0.12);
+      } else if (kind === "error") {
+        playTap(340, 110, 0.016, 0.12);
+        setTimeout(() => playTap(280, 95, 0.018, 0.10), 65);
+      }
+    }
+
+    function createRipple(btn, clientX, clientY) {
+      const ripple = document.createElement("span");
+      ripple.className = "ripple";
+      const rect = btn.getBoundingClientRect();
+      const x = clientX ? clientX - rect.left - 18 : rect.width / 2 - 18;
+      const y = clientY ? clientY - rect.top - 18 : rect.height / 2 - 18;
+      ripple.style.left = `${x}px`;
+      ripple.style.top = `${y}px`;
+      btn.appendChild(ripple);
+      setTimeout(() => ripple.remove(), 480);
+    }
+
+    function handleBtn(e, action, soundType) {
+      const btn = e.currentTarget;
+      createRipple(btn, e.clientX, e.clientY);
+      playSound(soundType);
+      action();
+    }
+
+    function animateVirtualKey(keyChar, soundType) {
+      const btn = document.querySelector(`button.key[data-key="${keyChar}"]`);
+      if (btn) {
+        btn.classList.add("pressed");
+        createRipple(btn);
+        setTimeout(() => btn.classList.remove("pressed"), 140);
+      }
+      playSound(soundType);
+    }
+
+    function formatExpr(expr) {
+      return expr.replace(/\*/g, "×").replace(/\//g, "÷").replace(/-/g, "−");
+    }
+
+    function toggleHistory() {
+      playSound("op");
+      showingHistory = !showingHistory;
+      calcView.classList.toggle("hidden", showingHistory);
+      historyView.classList.toggle("hidden", !showingHistory);
+      historyToggleBtn.classList.toggle("active", showingHistory);
+      topLabel.textContent = showingHistory ? "📜 History" : USER_NAME;
+    }
+
+    function appendValue(val) {
+      const ops = ["+", "-", "*", "/"];
+      repeatEqCount = 0;
+
+      if (justEvaluated) {
+        const isNumericResult = !isNaN(Number(mainDisplay.textContent));
+        if ((ops.includes(val) || val === "%") && isNumericResult) {
+          currentExpr = mainDisplay.textContent + val;
+        } else {
+          currentExpr = val;
+        }
+        justEvaluated = false;
+      } else {
+        const lastChar = currentExpr.slice(-1);
+        if (ops.includes(val) && ops.includes(lastChar)) {
+          currentExpr = currentExpr.slice(0, -1) + val;
+        } else {
+          currentExpr += val;
+        }
+      }
+
+      subDisplay.classList.remove("king-text", "pop-in");
+      subDisplay.textContent = "";
+      mainDisplay.classList.remove("result-pop");
+      mainDisplay.textContent = formatExpr(currentExpr) || "0";
+    }
+
+    function toggleBrackets() {
+      repeatEqCount = 0;
+      if (justEvaluated) {
+        currentExpr = "(";
+        justEvaluated = false;
+      } else {
+        const openCount = (currentExpr.match(/\(/g) || []).length;
+        const closeCount = (currentExpr.match(/\)/g) || []).length;
+        const lastChar = currentExpr.slice(-1);
+
+        if (openCount > closeCount && (/[0-9)%]/).test(lastChar)) {
+          currentExpr += ")";
+        } else {
+          currentExpr += "(";
+        }
+      }
+      subDisplay.classList.remove("king-text", "pop-in");
+      subDisplay.textContent = "";
+      mainDisplay.textContent = formatExpr(currentExpr) || "0";
+    }
+
+    function deleteLast() {
+      repeatEqCount = 0;
+      if (justEvaluated) {
+        clearAll();
+        return;
+      }
+      currentExpr = currentExpr.slice(0, -1);
+      mainDisplay.textContent = formatExpr(currentExpr) || "0";
+    }
+
+    function clearAll() {
+      currentExpr = "";
+      justEvaluated = false;
+      repeatEqCount = 0;
+      subDisplay.classList.remove("king-text", "pop-in");
+      subDisplay.textContent = "";
+      mainDisplay.classList.remove("result-pop");
+      mainDisplay.textContent = "0";
+    }
+
+    function triggerShake() {
+      calcShell.classList.remove("shake");
+      void calcShell.offsetWidth;
+      calcShell.classList.add("shake");
+    }
+
+    function triggerKingGlow() {
+      calcShell.classList.add("king-glow");
+      clearTimeout(kingTimeout);
+      kingTimeout = setTimeout(() => calcShell.classList.remove("king-glow"), 2000);
+    }
+
+    function animateDisplay() {
+      mainDisplay.classList.remove("result-pop");
+      subDisplay.classList.remove("pop-in");
+      void mainDisplay.offsetWidth;
+      mainDisplay.classList.add("result-pop");
+      subDisplay.classList.add("pop-in");
+    }
+
+    function pickUnique(arr) {
+      const filtered = arr.filter(item => item !== lastComment);
+      const pool = filtered.length ? filtered : arr;
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      lastComment = chosen;
+      return chosen;
+    }
+
+    function getSpamEqComment(count) {
+      const stages = [
+        `Answer wahi rahega ${USER_NAME}, bar-bar = dabane se badlega nahi! 😅`,
+        "Arre bas karo bhai, = button toot jayega! 🫠",
+        "Kitni baar = dabaoge? Jaadu thodi hoga! 🪄😂",
+        "Test kar rahe ho kya ki main thakta hoon ya nahi? 🤖💢",
+        `Ab toh phone ki battery bhi sharma gayi ${USER_NAME} 🔋😅`,
+        "Chalo chai pi ke aate hain, tab tak dabate raho ☕🤣",
+        "Main haar gaya, tum jeet gaye! 🏳️😂",
+        "Ek hi answer ko ghoor ghoor ke kya dekh rahe ho? 👀😜"
+      ];
+      if (count <= stages.length) {
+        lastComment = stages[count - 1];
+        return stages[count - 1];
+      }
+      return pickUnique(stages);
+    }
+
+    function getHiddenComment(expr, ans) {
+      if (ans === 18) return { text: pickUnique(["Jersey #18 — King Kohli mode! 👑🔥", "18 matlab pure aggression aur passion! 🏏🔥", `${USER_NAME} ke favorite #18 ki entry! 👑✨`]), isKing: true, burst: ["👑", "🏏", "🔥"] };
+      if (ans === 183) return { text: "183 vs Pakistan — Prime Chase Master! 🏏🔥", isKing: true, burst: ["🏏", "👑", "💥", "🔥"] };
+      if (ans === 82) return { text: "82* at MCG — Shot of the century yaad hai na? 🤩🏏", isKing: true, burst: ["🏏", "👑", "✨", "🔥"] };
+      if (ans === 254) return { text: "254* vs SA — King's highest Test score 👑🤍", isKing: true, burst: ["👑", "🏏", "👏", "🔥"] };
+      if (ans === 86) return { text: "86 international centuries... Chase Master! 👑💯", isKing: true, burst: ["👑", "💯", "🏏", "🐐"] };
+      if (ans === 55) return { text: "55 ODI centuries — World Record! 🐐👑", isKing: true, burst: ["🐐", "👑", "💯", "🏏"] };
+      if (ans === 973) return { text: "973 runs in IPL 2016 — Unbelievable season! 🔥❤️", isKing: true, burst: ["🔥", "❤️", "🏏", "👑"] };
+      if (ans === 100) return { text: pickUnique(["Century! Bow down to King Kohli 💯👑", "100 pure! Virat style celebration! 🏏🔥"]), isKing: true, burst: ["💯", "👑", "🏏", "🎉"] };
+
+      if (ans === 7) return { text: pickUnique(["Thala for a reason 🏏😎", "7 aaya hai... samajh jao 😉🏏"]), isKing: false, burst: ["🏏", "😎"] };
+      if (ans === 404) return { text: "404: dimag not found 🔍😵", isKing: false, burst: ["🔍", "😵", "💻"] };
+      if (ans === 143) return { text: "Pehle coding kar lo, aashiqui baad mein 💔😂", isKing: false, burst: ["💔", "😂", "💻"] };
+      if (ans === 0) return { text: pickUnique(["Zero. Bilkul mere bank balance jaisa 🕳️🥲", "Shunya! Aryabhatta bhi khush ho gaye 🌌😂", "Sab gol-gol, zero! 🍩😅"]), isKing: false, burst: ["🕳️", "🥲", "💸"] };
+      if (ans < 0) return { text: pickUnique(["Minus mein ja rahe ho, sambhal jao 📉😬", "Thoda positive socho bhai! ➕😅"]), isKing: false, burst: ["📉", "😬"] };
+      if (ans > 1000000) return { text: pickUnique(["Ambani banne ki tayari hai kya? 💰🤑", `Itne paise ginn rahe ho kya ${USER_NAME}? 💸😎`]), isKing: false, burst: ["💰", "💸", "🤑"] };
+      if (/^[0-9]\+[0-9]$/.test(expr)) return { text: pickUnique(["Iske liye calculator kholne ki zaroorat thi? 🤦‍♂️😂", "Ungliyon par bhi gin sakte the yeh toh! 🖐️😜"]), isKing: false, burst: ["🤦‍♂️", "😂", "👀"] };
+
+      const generalLines = [
+        `Calculation tight hai ${USER_NAME}! 👌⚡`,
+        "Lo aa gaya answer. Ab aage badho 😎🚀",
+        "Sahi jawab! Ab ek cup chai ho jaye ☕🔥",
+        "Itna toh bina calculator ke bhi ho jata 🧠✨",
+        "Ekdam makkhan calculation! 🧈⚡",
+        "Fast as Kohli's cover drive! 🏏💨",
+        "Dimag ki batti jali? 💡😄",
+        "Bilkul accurate, zero galti! 🎯✨",
+        "Kya baat hai, aaj full form mein ho! 🔥😎",
+        `Bhai ${USER_NAME}, aapka math game strong hai 💪📊`,
+        "Lo ji, fresh garam answer taiyar hai 🍲😂",
+        "Padhai likhai mein dhyan lagaya ja raha hai 📚👀",
+        "Aaj toh Einstein bhi sharma jaye 🤯✨",
+        "Mast number aaya hai! 🎲👌",
+        "Bina ruke, bina thake — sahi jawab! 🚀💯",
+        `Good going ${USER_NAME}, lage raho! 👏⚡`,
+        "Chalo ek aur mushkil sawal pucho 🧐🔥",
+        "Is speed se toh NASA wale bula lenge 🛸😂",
+        "Simple, clean aur 100% sahi! ✅✨",
+        "Ab isko copy mein note kar lena 📝😜"
+      ];
+
+      return { text: pickUnique(generalLines), isKing: false, burst: null };
+    }
+
+    function calculate() {
+      if (justEvaluated && mainDisplay.textContent !== "0") {
+        repeatEqCount++;
+        playSound("op");
+        subDisplay.classList.remove("king-text", "pop-in");
+        void subDisplay.offsetWidth;
+        subDisplay.classList.add("pop-in");
+        subDisplay.textContent = getSpamEqComment(repeatEqCount);
+        if (repeatEqCount >= 3) {
+          triggerShake();
+          spawnEmojiBurst(["😅", "🫠", "😂", "🛑"]);
+        }
+        return;
+      }
+
+      if (!currentExpr) return;
+
+      const safeRegex = /^[0-9+\-*/.%() ]+$/;
+      if (!safeRegex.test(currentExpr)) return;
+
+      try {
+        let parsedExpr = currentExpr
+          .replace(/(\d+(?:\.\d+)?)%/g, "($1/100)")
+          .replace(/(\d|\))(\()/g, "$1*$2")
+          .replace(/(\))(\d)/g, "$1*$2");
+
+        const rawAns = Function('"use strict"; return (' + parsedExpr + ')')();
+
+        if (!isFinite(rawAns) || isNaN(rawAns)) {
+          triggerShake();
+          playSound("error");
+          subDisplay.classList.remove("king-text");
+          subDisplay.textContent = "Zero se divide karke black hole banana hai? 🕳️💥";
+          mainDisplay.textContent = "Nice try 😅";
+          animateDisplay();
+          spawnEmojiBurst(["💥", "🕳️", "😵", "😅"]);
+          currentExpr = "";
+          justEvaluated = true;
+          repeatEqCount = 0;
+          return;
+        }
+
+        const cleanAns = Number(parseFloat(rawAns.toFixed(10)));
+        const prettyExpr = formatExpr(currentExpr);
+        const reaction = getHiddenComment(currentExpr, cleanAns);
+
+        subDisplay.classList.toggle("king-text", reaction.isKing);
+        if (reaction.isKing) {
+          triggerKingGlow();
+          playSound("king");
+        } else {
+          playSound("eq");
+        }
+
+        if (reaction.burst) spawnEmojiBurst(reaction.burst);
+
+        subDisplay.textContent = `${prettyExpr} = · ${reaction.text}`;
+        mainDisplay.textContent = cleanAns;
+        animateDisplay();
+
+        historyData.unshift({ expr: prettyExpr, ans: cleanAns });
+        if (historyData.length > 30) historyData.pop();
+        renderHistory();
+
+        currentExpr = String(cleanAns);
+        justEvaluated = true;
+        repeatEqCount = 0;
+      } catch {
+        triggerShake();
+        playSound("error");
+        subDisplay.classList.remove("king-text");
+        subDisplay.textContent = "Yeh kya likh diya? Thik se type karo 😵‍💫";
+      }
+    }
+
+    function renderHistory() {
+      if (historyData.length === 0) {
+        historyList.innerHTML = `<div class="empty-history">📜 No calculations yet</div>`;
+        return;
+      }
+      historyList.innerHTML = historyData.map((item, idx) => `
+        <div class="history-item" onclick="useHistory(${idx})">
+          <small>${item.expr} =</small>
+          <strong>${item.ans}</strong>
+        </div>
+      `).join("");
+    }
+
+    function useHistory(idx) {
+      currentExpr = String(historyData[idx].ans);
+      mainDisplay.textContent = currentExpr;
+      subDisplay.classList.remove("king-text");
+      subDisplay.textContent = `${historyData[idx].expr} =`;
+      justEvaluated = false;
+      repeatEqCount = 0;
+      toggleHistory();
+    }
+
+    function clearHistory() {
+      playSound("clear");
+      historyData = [];
+      renderHistory();
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (showingHistory) {
+        if (e.key === "Escape") toggleHistory();
+        return;
+      }
+      if ((e.key >= "0" && e.key <= "9") || e.key === ".") {
+        animateVirtualKey(e.key, "num");
+        appendValue(e.key);
+      } else if (["+", "-", "*", "/", "%"].includes(e.key)) {
+        animateVirtualKey(e.key, "op");
+        appendValue(e.key);
+      } else if (e.key === "(" || e.key === ")") {
+        animateVirtualKey("(", "op");
+        toggleBrackets();
+      } else if (e.key === "Enter" || e.key === "=") {
+        e.preventDefault();
+        animateVirtualKey("=", "none");
+        calculate();
+      } else if (e.key === "Backspace") {
+        animateVirtualKey("Backspace", "clear");
+        deleteLast();
+      } else if (e.key === "Escape" || e.key.toLowerCase() === "c") {
+        animateVirtualKey("c", "clear");
+        clearAll();
+      }
+    });
+
+    // Offline PWA Service Worker Registration
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
